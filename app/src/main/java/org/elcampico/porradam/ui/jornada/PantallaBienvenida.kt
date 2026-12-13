@@ -128,21 +128,24 @@ fun PantallaBienvenida(
                         OutlinedTextField(
                             value = alias,
                             onValueChange = { alias = it },
-                            placeholder = { Text("Escribe tu nombre o alias", color = Color.Gray) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Person,
-                                    contentDescription = null,
-                                    tint = Color.Gray
-                                )
-                            },
+                            label = { Text("Alias") },
+                            placeholder = { Text("Escribe tu Alias") },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedBorderColor = Color.LightGray,
-                                focusedBorderColor = Color.Black
-                            )
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black,
+                                focusedContainerColor = Color(0xFFF8F9FA),
+                                unfocusedContainerColor = Color(0xFFF8F9FA),
+                                focusedBorderColor = Color.Black,
+                                unfocusedBorderColor = Color(0xFFADB5BD),
+                                focusedLabelColor = Color.Black,
+                                unfocusedLabelColor = Color(0xFF495057),
+                                focusedPlaceholderColor = Color(0xFF6C757D),
+                                unfocusedPlaceholderColor = Color(0xFF6C757D),
+                                cursorColor = Color.Black
+                            ),
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
 
@@ -158,21 +161,24 @@ fun PantallaBienvenida(
                         OutlinedTextField(
                             value = codigoGrupo,
                             onValueChange = { codigoGrupo = it },
-                            placeholder = { Text("p. ej. 1A - DAM - 2026", color = Color.Gray) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Group,
-                                    contentDescription = null,
-                                    tint = Color.Gray
-                                )
-                            },
+                            label = { Text("Código de grupo") },
+                            placeholder = { Text("Ej. DAM-2026") },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedBorderColor = Color.LightGray,
-                                focusedBorderColor = Color.Black
-                            )
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black,
+                                focusedContainerColor = Color(0xFFF8F9FA),
+                                unfocusedContainerColor = Color(0xFFF8F9FA),
+                                focusedBorderColor = Color.Black,
+                                unfocusedBorderColor = Color(0xFFADB5BD),
+                                focusedLabelColor = Color.Black,
+                                unfocusedLabelColor = Color(0xFF495057),
+                                focusedPlaceholderColor = Color(0xFF6C757D),
+                                unfocusedPlaceholderColor = Color(0xFF6C757D),
+                                cursorColor = Color.Black
+                            ),
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
 

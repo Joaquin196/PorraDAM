@@ -11,20 +11,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.elcampico.porradam.data.model.Equipo
 import org.elcampico.porradam.data.model.Marcador
 import org.elcampico.porradam.data.model.Partido
 
-/**
- * Tarjeta individual de un partido en la jornada, que permite al usuario
- * introducir y modificar sus pronósticos de goles para el equipo local y visitante.
- */
 @Composable
 fun PartidoCard(
     partido: Partido,
-    pronostico: Marcador,
+    pronostico: Marcador?,
     onCambioPronostico: (Marcador) -> Unit,
+    onBorrarPronostico: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val marcadorActual = pronostico ?: Marcador(0, 0)
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -37,21 +37,45 @@ fun PartidoCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Fila Equipo Local
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (pronostico != null) "Pronóstico guardado" else "Sin pronóstico",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (pronostico != null) Color(0xFF0F5132) else Color(0xFF495057)
+                )
+                if (pronostico != null) {
+                    TextButton(
+                        onClick = onBorrarPronostico,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                    ) {
+                        Text(
+                            text = "Borrar",
+                            fontSize = 12.sp,
+                            color = Color(0xFF842029),
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+
             FilaEdicionEquipo(
-                nombreEquipo = partido.local.nombre,
-                goles = pronostico.local,
+                equipo = partido.local,
+                goles = marcadorActual.local,
                 onGolesChange = { nuevosGoles ->
-                    onCambioPronostico(pronostico.copy(local = maxOf(0, nuevosGoles)))
+                    onCambioPronostico(marcadorActual.copy(local = maxOf(0, nuevosGoles)))
                 }
             )
 
-            // Fila Equipo Visitante
             FilaEdicionEquipo(
-                nombreEquipo = partido.visitante.nombre,
-                goles = pronostico.visitante,
+                equipo = partido.visitante,
+                goles = marcadorActual.visitante,
                 onGolesChange = { nuevosGoles ->
-                    onCambioPronostico(pronostico.copy(visitante = maxOf(0, nuevosGoles)))
+                    onCambioPronostico(marcadorActual.copy(visitante = maxOf(0, nuevosGoles)))
                 }
             )
         }
@@ -60,7 +84,7 @@ fun PartidoCard(
 
 @Composable
 private fun FilaEdicionEquipo(
-    nombreEquipo: String,
+    equipo: Equipo,
     goles: Int,
     onGolesChange: (Int) -> Unit
 ) {
@@ -73,8 +97,9 @@ private fun FilaEdicionEquipo(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            EscudoEquipo(equipo = equipo)
             Text(
-                text = nombreEquipo,
+                text = equipo.nombre,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color.Black
@@ -88,13 +113,14 @@ private fun FilaEdicionEquipo(
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = Color(0xFFF8F9FA),
-                border = BorderStroke(1.dp, Color.LightGray)
+                border = BorderStroke(1.dp, Color(0xFFADB5BD))
             ) {
                 Text(
                     text = "$goles",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
+                    fontSize = 14.sp,
+                    color = Color.Black
                 )
             }
 
@@ -104,16 +130,28 @@ private fun FilaEdicionEquipo(
                 SmallFloatingActionButton(
                     onClick = { onGolesChange(goles + 1) },
                     modifier = Modifier.size(20.dp),
-                    containerColor = Color(0xFFF1F3F5)
+                    containerColor = Color(0xFFE9ECEF),
+                    contentColor = Color.Black
                 ) {
-                    Text("▲", fontSize = 9.sp, color = Color.DarkGray)
+                    Text(
+                        text = "▲",
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    )
                 }
                 SmallFloatingActionButton(
                     onClick = { onGolesChange(goles - 1) },
                     modifier = Modifier.size(20.dp),
-                    containerColor = Color(0xFFF1F3F5)
+                    containerColor = Color(0xFFE9ECEF),
+                    contentColor = Color.Black
                 ) {
-                    Text("▼", fontSize = 9.sp, color = Color.DarkGray)
+                    Text(
+                        text = "▼",
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    )
                 }
             }
         }

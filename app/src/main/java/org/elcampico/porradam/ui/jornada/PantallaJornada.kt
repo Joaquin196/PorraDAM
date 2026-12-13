@@ -14,41 +14,97 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.elcampico.porradam.data.model.Marcador
+import org.elcampico.porradam.ui.PorraCompartidaViewModel
 import org.elcampico.porradam.ui.components.PartidoCard
 
 @Composable
 fun PantallaJornada(
+    aliasUsuario: String = "",
+    codigoGrupo: String = "",
     modifier: Modifier = Modifier,
-    vm: JornadaViewModel = viewModel()
+    vm: PorraCompartidaViewModel = viewModel()
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(Color(0xFFF4F6F8))
             .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "Jornada 1",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.Black
-            )
-            Text(
-                text = "Tu porra para esta jornada",
-                fontSize = 14.sp,
-                color = Color.Gray
-            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = "Jornada 1",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = if (aliasUsuario.isNotBlank()) "Jugador: $aliasUsuario · $codigoGrupo" else "Tu porra para esta jornada",
+                    fontSize = 13.sp,
+                    color = Color.Gray,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (vm.pronosticos.isNotEmpty()) {
+                    TextButton(
+                        onClick = { vm.borrarTodosLosPronosticos() },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "Borrar todo",
+                            color = Color(0xFF842029),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
+                Button(
+                    onClick = { vm.guardarPronosticos() },
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Black,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text(
+                        text = "Guardar",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
         }
 
         Surface(
@@ -58,7 +114,9 @@ fun PantallaJornada(
             border = BorderStroke(1.dp, Color(0xFFFFEEBA))
         ) {
             Row(
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -69,7 +127,7 @@ fun PantallaJornada(
                     modifier = Modifier.size(18.dp)
                 )
                 Text(
-                    text = "Se cierra el: Sáb 12 oct · 16:00",
+                    text = vm.avisoJornada ?: "Se cierra el: Sáb 12 oct · 16:00",
                     fontSize = 13.sp,
                     color = Color(0xFF856404),
                     fontWeight = FontWeight.Medium
@@ -88,13 +146,14 @@ fun PantallaJornada(
                 items = vm.partidos,
                 key = { partido -> partido.id }
             ) { partido ->
-                val pronosticoActual = vm.pronosticos[partido.id] ?: Marcador(0, 0)
-
                 PartidoCard(
                     partido = partido,
-                    pronostico = pronosticoActual,
+                    pronostico = vm.pronosticos[partido.id],
                     onCambioPronostico = { nuevoMarcador ->
                         vm.cambiarPronostico(partido.id, nuevoMarcador)
+                    },
+                    onBorrarPronostico = {
+                        vm.borrarPronostico(partido.id)
                     }
                 )
             }
